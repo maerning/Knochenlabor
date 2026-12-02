@@ -824,7 +824,7 @@ ST.m1={name:'Beuger und Strecker',sub:'Das Gegenspielerprinzip am Arm',
     let fib='';for(let i=1;i<4;i++){const f=i/4,p1=add(t1,o,thick*f*.5),p2=add(t2,o,thick*f*.5),pm=add(m,o,thick*f*.95);fib+=`<path d="M${p1[0]} ${p1[1]} Q${pm[0]} ${pm[1]} ${p2[0]} ${p2[1]}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>`}
     return `<path d="M${A[0]} ${A[1]} L${t1[0]} ${t1[1]} M${t2[0]} ${t2[1]} L${B[0]} ${B[1]}" stroke="#4a2e22" stroke-width="7" stroke-linecap="round"/><path d="M${A[0]} ${A[1]} L${t1[0]} ${t1[1]} M${t2[0]} ${t2[1]} L${B[0]} ${B[1]}" stroke="#fffbea" stroke-width="4" stroke-linecap="round"/>
      <path d="${body}" fill="${col}" stroke="#4a2e22" stroke-width="3"/>${fib}${act?`<path d="${body}" fill="none" stroke="#FFD84D" stroke-width="2" stroke-dasharray="5 5"/>`:''}`};
-   const lb=Math.hypot(Ib[0]-Ob[0],Ib[1]-Ob[1]),lt=Math.hypot(It[0]-Ot[0],It[1]-Ot[1]);
+   const lb=Math.hypot(Ib[0]-Ob[0],Ib[1]-Ob[1]),ltri=Math.hypot(It[0]-Ot[0],It[1]-Ot[1]);
    const bThick=16+22*b,tThick=28-12*b;
    const bAct=b>.3,tAct=!bAct;
    const bone=(P,Q,w)=>`<path d="M${P[0]} ${P[1]} L${Q[0]} ${Q[1]}" stroke="#4a2e22" stroke-width="${w+6}" stroke-linecap="round"/><path d="M${P[0]} ${P[1]} L${Q[0]} ${Q[1]}" stroke="#F3E3C3" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -840,11 +840,14 @@ ST.m1={name:'Beuger und Strecker',sub:'Das Gegenspielerprinzip am Arm',
     <text x="${add(E,u,80)[0]+14}" y="${add(E,u,80)[1]+16}" font-size="12" fill="#3b5560">Unterarm</text>
     <text x="230" y="378" text-anchor="middle" font-size="12" fill="#3b5560">weiß = Sehnen · rot = angespannter Muskel</text>`;
    $('#mst').innerHTML=`<span class="mpill${bAct?' on':''}"><b>B</b> Bizeps (Beuger): ${bAct?'zieht sich zusammen':'wird gedehnt'}</span><span class="mpill${tAct?' on':''}"><b>T</b> Trizeps (Strecker): ${tAct?'zieht sich zusammen':'wird gedehnt'}</span>`;$('#ango').textContent=a<10?'gestreckt':a>100?'stark gebeugt':'gebeugt';$('#ai').innerHTML=a>40?'Beim <b>Beugen</b> wird der Bizeps kürzer und dicker. Er zieht über die Sehne am Unterarm.':'Beim <b>Strecken</b> zieht sich der Trizeps zusammen und zieht den Unterarm zurück.';
-   if(a>90)seen.b=1;if(seen.b&&a<15)seen.s=1;S.m1s=seen;save();if(seen.b&&seen.s)lt()};
+   if(a>=60)seen.b=1;if(seen.b&&a<=15)seen.s=1;S.m1s=seen;save();if(seen.b&&seen.s)lt();else{const n=$('#ltn');if(n)n.innerHTML=(seen.b?'✅':'⬜')+' Arm beugen (Regler weit nach rechts)<br>'+(seen.s?'✅':'⬜')+' Arm wieder strecken (Regler ganz nach links)'}};
   let ltDone=false;const lt=()=>{if(ltDone)return;ltDone=true;const W=['Beuger','Trizeps','zusammenziehen','Gegenspieler','Sehnen'];const txt=['Beim Beugen zieht sich der ',' (Bizeps) zusammen, der Strecker (',') wird gedehnt. Muskeln können sich nur ',', aber nicht selbst dehnen. Deshalb braucht jeder Muskel einen ','. Die Kraft wird über die ',' auf die Knochen übertragen.'];
-   let f=S.m1f||[];const pl=()=>{$('#lt').innerHTML=`<div style="line-height:2">${txt.map((t,i)=>t+(i<5?`<b style="display:inline-block;min-width:90px;border-bottom:2px solid var(--t);text-align:center;color:var(--t)">${f[i]?W[i]:'&nbsp;'}</b>`:'')).join('')}</div><div class="chips">${W.map((w,i)=>f[i]?'':`<span class="chip" data-w="${i}">${w}</span>`).join('')}</div>`;
-    $$('#lt .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.w,next=f.length;if(i===next){f.push(1);S.m1f=f;save();pl()}else{c.style.background='#fdecee';setTimeout(pl,400)}});if(f.length===5)unlock('qm1')};pl()};
-  if(seen.b&&seen.s)lt();else $('#lt').innerHTML='<div class="note">Beuge den Arm ganz und strecke ihn dann wieder. Dann erscheint hier der Lückentext.</div>';
+   let f=S.m1f||[],act=0;const ord=[3,0,4,1,2];const pl=()=>{if(f[act])act=[0,1,2,3,4].find(k=>!f[k])??0;
+    $('#lt').innerHTML=`<div style="line-height:2.2">${txt.map((t,i)=>t+(i<5?`<b class="ltb" data-b="${i}" style="display:inline-block;min-width:100px;min-height:28px;border-bottom:3px solid var(--t);text-align:center;color:var(--t);cursor:pointer;border-radius:6px;${!f[i]&&i===act?'background:#FFF3C4;outline:2px dashed #E0A800':''}">${f[i]?W[i]:'&nbsp;'}</b>`:'')).join('')}</div><div class="note" style="margin:6px 0">Tippe auf ein Wort für die <b>gelb markierte</b> Lücke. Du kannst auch zuerst eine andere Lücke antippen.</div><div class="chips">${ord.map(i=>f[i]?'':`<span class="chip" data-w="${i}" style="cursor:pointer">${W[i]}</span>`).join('')}</div><div id="ltm" style="min-height:20px;font-weight:700;color:#C0392B"></div>`;
+    $$('#lt .ltb').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;if(!f[i]){act=i;pl()}});
+    $$('#lt .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.w;if(i===act){f[i]=1;S.m1f=f;save();pl()}else{c.style.background='#fdecee';$('#ltm').textContent='Dieses Wort passt nicht in die gelbe Lücke – probier ein anderes!';setTimeout(()=>{c.style.background='';},600)}});
+    if([0,1,2,3,4].every(k=>f[k]))unlock('qm1')};pl()};
+  if(seen.b&&seen.s)lt();else $('#lt').innerHTML='<div class="note">Bewege zuerst den Regler am Arm. Dann erscheint hier der Lückentext.</div><div id="ltn" class="info" style="margin-top:6px"></div>';
   $('#ang').addEventListener('input',e=>{a=+e.target.value;draw()});draw();bindQuiz('qm1',0,()=>finish('m1'),'Was können Muskeln – ziehen oder schieben?')}};
 
 /* ---------------- Testcenter ---------------- */
